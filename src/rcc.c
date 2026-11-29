@@ -27,3 +27,15 @@ uint8_t rcc_set_bit_on(gpio_port_set gpio_port)
 
     return 0;
 }
+
+
+uint8_t rcc_uart2_set_bit_on(void)
+{
+    uintptr_t apb1enr_address = rcc_base + 0x40u;
+
+    volatile uint32_t *apb1enr = (volatile uint32_t *) apb1enr_address;
+
+    *apb1enr |= (uint32_t)1u << 17;
+
+    return 0;
+}
