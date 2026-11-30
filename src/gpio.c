@@ -139,3 +139,47 @@ uint8_t gpio_pin_button(gpio_port_set gpio_port, uint8_t gpio_pin, uint8_t *pin_
 
     return 0;
 }
+
+
+uint8_t gpio_set_alternate_function(gpio_port_set gpio_port, uint8_t gpio_pin, uint8_t function_number)
+{
+    if (check_port(gpio_port) == 1u)
+    {
+        return 1;
+    }
+
+    // a port has only pins 0-7
+    // larger values would shift by 32 or more bits 
+    // (undefined behaviour INT34-C)
+    if (gpio_pin > 7u)
+    {
+        return 1;
+    }
+
+    // AFRL has 0 - 15 functions
+    if (function_number > 15u)
+    {
+        return 1;
+    }
+
+
+    uintptr_t afrl_address = gpio_offset_ports[gpio_port] + 0x20u;
+    volatile uint32_t *afrl = (volatile uint32_t *) afrl_address;
+
+    
+    uint32_t pin_shift = 4u * (uint32_t)gpio_pin;
+
+    // each pin use four bits, so the pin's field
+    // starts at bit 4 * pin
+    uint32_t mask = (uint32_t)15u << pin_shift;
+
+    // clear the field first: |= can only set bits
+    // to 1, never to 0
+    *afrl &= ~mask;
+
+    // set mode on the right gpio_pin
+    *afrl |= (uint32_t)function_number << pin_shift;
+
+
+    return 0;
+}
