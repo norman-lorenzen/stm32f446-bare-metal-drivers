@@ -48,10 +48,20 @@ uint8_t usart2_send(uint8_t bits)
 
     uint8_t txe_state = 0;
 
+    uint32_t fail_counter = 0;
+
     while (txe_state != 1)
     {
         uint32_t sr_value = *sr;
         txe_state = (sr_value >> 7u) &1u;
+
+        if (fail_counter >= 100000u)
+        {
+            return 1;
+        }
+
+
+        fail_counter++;
     }
 
     *dr = bits;
