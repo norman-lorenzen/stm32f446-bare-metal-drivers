@@ -68,3 +68,21 @@ uint8_t usart2_send(uint8_t bits)
 
     return 0;
 }
+
+
+uint8_t usart2_send_string(const char *usart2_string)
+{
+    while (*usart2_string != '\0')
+    {
+        uint8_t usart2_letter = usart2_send(*usart2_string);
+
+        if (usart2_letter == 1u)
+        {
+            return 1;
+        }
+
+        usart2_string++;
+    }
+
+    return 0;
+}
