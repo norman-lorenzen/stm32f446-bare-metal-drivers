@@ -35,7 +35,53 @@ uint8_t rcc_uart2_set_bit_on(void)
 
     volatile uint32_t *apb1enr = (volatile uint32_t *) apb1enr_address;
 
-    *apb1enr |= (uint32_t)1u << 17;
+    *apb1enr |= (uint32_t)1u << 17u;
 
+    return 0;
+}
+
+
+uint8_t rcc_plli2s(void)
+{
+    uintptr_t cr_address = rcc_base;
+    volatile uint32_t *cr = (volatile uint32_t *) cr_address;
+
+    *cr &= ~((uint32_t)1u << 26u);
+
+    uintptr_t plli2scfgr_address = rcc_base + 0x84u;
+    volatile uint32_t *plli2scfgr = (volatile uint32_t *) plli2scfgr_address;
+
+    // BIT 0-5
+    *plli2scfgr &= ~((uint32_t)0x3Fu << 0u);
+    *plli2scfgr |=  ((uint32_t)8u    << 0u);
+
+    // BIT 6-14
+    *plli2scfgr &= ~((uint32_t)0x1FFu << 6u);
+    *plli2scfgr |=  ((uint32_t)96u    << 6u);
+
+    // BIT 28-30
+    *plli2scfgr &= ~((uint32_t)0x7u << 28u);
+    *plli2scfgr |=  ((uint32_t)5u   << 28u);
+
+
+    *cr |= (uint32_t)1u << 26u;
+
+    uint8_t plli2s_ready = (*cr >> 27u) &1u;
+
+
+    uint32_t fail_counter = 0;
+
+    while (plli2s_ready != 1u)
+    {
+        plli2s_ready = (*cr >> 27u) &1u;
+
+
+        if (fail_counter >= 100000u)
+        {
+            return 1;
+        }
+
+        fail_counter++;
+    }
     return 0;
 }
