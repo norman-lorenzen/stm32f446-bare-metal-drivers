@@ -1,20 +1,4 @@
-Mein STM32 hat jetzt den Takt für Audio.
-
-Für den I2S-Ausgang an meinen PCM5102 brauche ich 48 kHz. Statt CubeMX das ausrechnen zu lassen, habe ich die PLLI2S-Werte selbst aus dem Reference Manual (RM0390) berechnet und die Register mit meinem eigenen RCC-Treiber gesetzt, ohne HAL.
-
-Die Rechnung:
-16 MHz (HSI) ÷ 8 = 2 MHz (M = 8)
-2 MHz × 96 = 192 MHz (N = 96)
-192 MHz ÷ 5 = 38,4 MHz (R = 5)
-38,4 MHz ÷ 32 ÷ 25 = 48.000 Hz ✓ exakt, keine Abweichung
-
-Der Test ist simpel: Wenn die PLL lockt, geht die LED an und über UART kommt „TEST BESTANDEN!“. Das kam beim ersten Versuch. 🙂
-
-Als Nächstes kommt der I2S-Treiber, dann der erste Ton aus meinem eigenen Synth auf echter Hardware.
-
-Link zum Code im ersten Kommentar.
-
-#Embedded #STM32 #BareMetal #C #Audio#include "rcc.h"
+#include "rcc.h"
 
 static const uintptr_t rcc_base = 0x40023800u;
 
