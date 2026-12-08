@@ -18,11 +18,13 @@ before touching a register.
 |---|---|---|
 | `startup/stm32f446re.ld` | Memory layout (FLASH/RAM), sections `.isr_vector`, `.text`, `.rodata`, `.data`, `.bss` | ✅ |
 | `startup/startup_stm32f446.c` | Vector table (SysTick + `Default_Handler`), `Reset_Handler` copies `.data`, zeroes `.bss`, calls `main()` | ✅ |
-| `rcc` | Enable GPIO port clocks (`AHB1ENR`) | ✅ |
-| `gpio` | Pin mode (`MODER`), set/reset pin (`BSRR`), read pin (`IDR`), ports A–D and H | ✅ |
+| `rcc` | Peripheral clocks (GPIO, USART2, ADC1), PLLI2S for audio (M = 8, N = 96, R = 5 → 38.4 MHz, exactly 48 kHz) | ✅ |
+| `gpio` | Pin mode (`MODER`), set/reset pin (`BSRR`), read pin (`IDR`), alternate function (`AFRL`), ports A–D and H | ✅ |
 | `systick` | 1 ms tick interrupt, `systick_get_tick()` for non-blocking timing | ✅ |
+| `uart` | USART2 on PA2 (ST-LINK virtual COM port), 115200 baud, send byte/string/number, TX timeout | ✅ (`usart2_send_number` ⏳) |
+| `adc` | ADC1 single conversion (polling), channel and sampling time selection, internal temperature sensor, EOC timeout | ⏳ |
 
-**Next:** Makefile, UART, NVIC, PLL (180 MHz), PLLI2S, DMA, I2S (audio output), ADC, I2C (OLED).
+**Next:** Makefile, I2S (audio output), DMA, NVIC, PLL (180 MHz), I2C (OLED).
 
 ## Example
 
@@ -39,6 +41,15 @@ uint32_t blink_start = systick_get_tick();
 
 Blinking is non-blocking: the main loop compares `systick_get_tick()` with a stored timestamp
 instead of waiting, so the button is read in every iteration.
+
+More examples:
+
+| Example | What it shows |
+|---|---|
+| `led_on` | Smallest possible program: clock, pin mode, LED on |
+| `hello_world` | UART output, LD2 lights up if sending times out |
+| `plli2s_test` | Starts the audio PLL and reports the result via UART and LD2 |
+| `adc_temperature_sensor` | Reads the internal temperature sensor every 500 ms and prints the raw value (0–4095) |
 
 ## Build and flash
 
@@ -64,7 +75,8 @@ A Makefile is planned.
 
 ## References
 
-- RM0390: STM32F446xx reference manual (GPIO, RCC)
+- RM0390: STM32F446xx reference manual (GPIO, RCC, USART, ADC)
+- DS10693: STM32F446xx datasheet (alternate function table, temperature sensor characteristics)
 - PM0214: STM32 Cortex-M4 programming manual (SysTick, vector table)
 - UM1724: STM32 Nucleo-64 user manual (LD2 = PA5, B1 = PC13)
 - Joseph Yiu, *The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors*
@@ -73,7 +85,8 @@ A Makefile is planned.
 
 I am retraining as a software developer (Fachinformatiker Anwendungsentwicklung) with a focus on embedded security.
 All code in this repository is written by me. I use an AI tutor (Claude) that asks questions and reviews my code
-instead of writing it, similar to working with a mentor.
+instead of writing it, similar to working with a mentor. Some code comments (e.g. the register maps in `uart.c` and `adc.c`)
+and parts of this README were written with its help.
 
 ## License
 

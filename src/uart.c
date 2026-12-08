@@ -98,3 +98,20 @@ uint8_t usart2_send_string(const char *usart2_string)
 
     return 0;
 }
+
+uint8_t usart2_send_number(const uint16_t usart2_number)
+{
+    for (uint16_t divisor = 10000u; divisor > 0u; divisor = divisor / 10u)
+    {
+        uint16_t digit = usart2_number / divisor % 10u + '0';
+
+        uint8_t usart_digit = usart2_send(digit);
+
+        if (usart_digit == 1)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
