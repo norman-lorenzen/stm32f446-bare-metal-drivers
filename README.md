@@ -21,8 +21,8 @@ before touching a register.
 | `rcc` | Peripheral clocks (GPIO, USART2, ADC1), PLLI2S for audio (M = 8, N = 96, R = 5 → 38.4 MHz, exactly 48 kHz) | ✅ |
 | `gpio` | Pin mode (`MODER`), set/reset pin (`BSRR`), read pin (`IDR`), alternate function (`AFRL`), ports A–D and H | ✅ |
 | `systick` | 1 ms tick interrupt, `systick_get_tick()` for non-blocking timing | ✅ |
-| `uart` | USART2 on PA2 (ST-LINK virtual COM port), 115200 baud, send byte/string/number, TX timeout | ✅ (`usart2_send_number` ⏳) |
-| `adc` | ADC1 single conversion (polling), channel and sampling time selection, internal temperature sensor, EOC timeout | ⏳ |
+| `uart` | USART2 on PA2 (ST-LINK virtual COM port), 115200 baud, send byte/string/number, TX timeout | ✅ |
+| `adc` | ADC1 single conversion (polling), channel and sampling time selection, internal temperature sensor, EOC timeout | ✅ |
 
 **Next:** Makefile, I2S (audio output), DMA, NVIC, PLL (180 MHz), I2C (OLED).
 
